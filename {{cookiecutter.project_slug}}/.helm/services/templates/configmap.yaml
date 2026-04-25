@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ cookiecutter.project_slug }}-configmap
+  labels:
+    {{ "{{" }}- include "{{ cookiecutter.project_slug }}.labels" . | nindent 4 {{ "}}" }}
+data:
+  ENV: {{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.ENV {{ "}}" }}
+  VERIFY_SSL: '{{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.VERIFY_SSL {{ "}}" }}'
+
+  {% if cookiecutter.add_unified_data %}
+  UNIFIER_URL: {{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.UNIFIER_URL {{ "}}" }}
+  {% endif %}
+  {% if cookiecutter.add_extracted_data %}
+  EXTRACTION_URL: {{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.EXTRACTION_URL {{ "}}" }}
+  {% endif %}
+  {% if cookiecutter.add_metadata %}
+  DOCUMENT_URL: {{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.DOCUMENT_URL {{ "}}" }}
+  {% endif %}
+  {% if cookiecutter.add_parsing %}
+  PARSING_URL: {{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.PARSING_URL {{ "}}" }}
+  {% endif %}
+  {% if cookiecutter.add_filestorage %}
+  FILE_STORAGE_URL: {{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.FILE_STORAGE_URL {{ "}}" }}
+  {% endif %}
+  {{ "{{" }} if .Values.message_broker_asb_without_manage_permission.enabled {{ "}}" }}
+  ASB_SUBSCRIPTION_STRATEGY: '{{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.ASB_SUBSCRIPTION_STRATEGY {{ "}}" }}'
+  {{ "{{" }} end {{ "}}" }}
+  # Telemetry
+  INSTRUMENTATION_ENABLED: '{{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.INSTRUMENTATION_ENABLED {{ "}}" }}'
+  SERVICE_NAME: '{{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.SERVICE_NAME {{ "}}" }}'
+  EXPORTER_TYPE: '{{ "{{" }} .Values.{{ cookiecutter.pkg_name }}_settings.EXPORTER_TYPE {{ "}}" }}'

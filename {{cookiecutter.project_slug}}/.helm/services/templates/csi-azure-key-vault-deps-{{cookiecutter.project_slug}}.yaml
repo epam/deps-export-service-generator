@@ -1,0 +1,34 @@
+{{ "{{" }}- if .Values.vault_settings.azure_key_vault {{ "}}" }}
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: {{ "{{" }} .Values.csi.csi_default_name {{ "}}" }}
+spec:
+  provider: azure
+  secretObjects:
+  - data:
+    - key: message-broker-driver
+      objectName: message-broker-driver
+    - key: message-broker-connection-string
+      objectName: message-broker-connection-string
+    secretName: {{ "{{" }} .Values.secrets.deps_{{ cookiecutter.pkg_name }}.secretName {{ "}}" }}
+    type: Opaque
+  parameters:
+    keyvaultName: {{ "{{" }} .Values.azure_kv_settings.keyvaultName {{ "}}" }}
+    tenantId: {{ "{{" }} .Values.azure_kv_settings.tenantId {{ "}}" }}
+    vaultKubernetesMountPath: {{ "{{" }} .Values.csi.vaultKubernetesMountPath {{ "}}" }}
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: {{ "{{" }} .Values.azure_kv_settings.userAssignedIdentityID {{ "}}" }}
+    resourceGroup:  {{ "{{" }} .Values.azure_kv_settings.resourceGroup {{ "}}" }}
+    subscriptionId: {{ "{{" }} .Values.azure_kv_settings.subscriptionId {{ "}}" }}
+    objects: |
+      array:
+        - |
+          objectName: "message-broker-connection-string"
+          objectType: secret
+
+        - |
+          objectName: "message-broker-driver"
+          objectType: secret
+{{ "{{" }}- end {{ "}}" }}

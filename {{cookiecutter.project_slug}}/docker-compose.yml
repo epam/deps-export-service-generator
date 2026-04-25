@@ -1,0 +1,7 @@
+version: "3.4"
+
+services:
+  consumer:
+    image: "{{ cookiecutter.project_slug }}-dev"
+    container_name: "{{ cookiecutter.project_slug }}-consumer"
+    command: python -m {{ cookiecutter.pkg_name }} dispatch

@@ -1,0 +1,127 @@
+# Default values for deps-backend.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+helm_logs_job:
+  serviceAccountName: gitlab-ci
+  image:
+    path: "/base/kubernetes-helm"
+    pullPolicy: IfNotPresent
+    tag: "0.1.1"
+
+secrets:
+  api_key:
+    secretName: api-key
+  common_secret:
+    secretName: common-secret
+  telemetry_secrets:
+    secretName: telemetry-secrets
+  deps_{{ cookiecutter.pkg_name }}:
+    secretName: deps-{{ cookiecutter.project_slug }}
+
+registry: ""
+env: ""
+
+replicaCount: 1
+podAnnotations: {}
+image:
+  path: "/{{ cookiecutter.project_prefix }}-dev-x01/{{ cookiecutter.project_slug }}"
+  pullPolicy: IfNotPresent
+  tag: ""
+imagePullSecrets: artifactory
+
+resources: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+
+{{ cookiecutter.pkg_name }}_settings:
+  ENV: dev
+  VERIFY_SSL: "false"
+
+  {% if cookiecutter.add_unified_data %}
+  UNIFIER_URL: "https://nginx:443/api/unifier/v1"
+  {% endif %}
+  {% if cookiecutter.add_extracted_data %}
+  EXTRACTION_URL: "https://nginx:443/api/extraction/v2"
+  {% endif %}
+  {% if cookiecutter.add_metadata %}
+  DOCUMENT_URL: "https://nginx:443/api/document/v1"
+  {% endif %}
+  {% if cookiecutter.add_parsing %}
+  PARSING_URL: "https://nginx:443/api/parsing/v2"
+  {% endif %}
+  {% if cookiecutter.add_filestorage %}
+  FILE_STORAGE_URL: "http://file-storage:8004/api/storage/v1"
+  {% endif %}
+
+  # Azure Service Bus
+  ASB_SUBSCRIPTION_STRATEGY: 'no_preparation'
+
+  # Telemetry
+  INSTRUMENTATION_ENABLED: false
+  SERVICE_NAME: { { cookiecutter.project_slug } }
+  EXPORTER_TYPE: azure
+
+
+message_broker_asb_without_manage_permission:
+  enabled: false
+
+csi:
+  csi_default_name: deps-{{ cookiecutter.project_slug }}
+  vault_namespace: 'k8s-dev'
+  roleName: 'k8s-dev'
+  vaultKubernetesMountPath: 'kubernetes-dev'
+
+secrets_location:
+  secrets_default_path: "/mnt/secrets-store"
+
+service_account:
+  serviceAccountName: 'deps-develop'
+
+azure_kv_settings:
+  keyvaultName: ""
+  tenantId: ""
+  userAssignedIdentityID: ""
+  resourceGroup: ""
+  subscriptionId: ""
+
+vault_settings:
+  enabled: false
+  hashicorp_vault: false
+  azure_key_vault: false
+  gcp_secret_manager: false
+  aws_secret_manager: false
+  aws_secret_manager_region: ''
+
+
+{{ cookiecutter.pkg_name }}_vault_enabled:
+  env:
+    - name: MESSAGING_DRIVER
+      valueFrom:
+        secretKeyRef:
+          name: deps-{{ cookiecutter.project_slug }}
+          key: message-broker-driver
+    - name: MESSAGE_BROKER_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: deps-{{ cookiecutter.project_slug }}
+          key: message-broker-connection-string
+
+{{ cookiecutter.pkg_name }}_vault_disabled:
+  env:
+    - name: MESSAGING_DRIVER
+      valueFrom:
+        secretKeyRef:
+          name: common-secret
+          key: message-broker-driver
+    - name: MESSAGE_BROKER_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: common-secret
+          key: message-broker-connection-string

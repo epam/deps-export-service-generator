@@ -1,0 +1,33 @@
+version: "3.4"
+
+services:
+  consumer:
+    build:
+      context: .
+      dockerfile: ./etc/{{ cookiecutter.project_slug }}/Dockerfile
+      target: develop
+      args:
+        REPOSITORY_URL: "${REPOSITORY_URL}"
+      cache_from:
+        - "{{ cookiecutter.project_slug }}-dev:latest"
+    env_file:
+      - ./etc/{{ cookiecutter.project_slug }}/env/.dev.env
+      - .env
+    networks:
+      - deps-network
+    volumes:
+      - ./src/{{ cookiecutter.pkg_name }}:/app/{{ cookiecutter.pkg_name }}
+      - ./src/poetry.lock:/app/poetry.lock
+      - ./src/pyproject.toml:/app/pyproject.toml
+      - ./vendors:/vendors
+      - ./src/tests:/app/tests
+      - ./src/setup.cfg:/app/setup.cfg
+    environment:
+        WDB_SOCKET_SERVER: wdb
+        WDB_NO_BROWSER_AUTO_OPEN: "True"
+    stdin_open: true
+    tty: true
+
+networks:
+  deps-network:
+    external: true

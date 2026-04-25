@@ -1,0 +1,17 @@
+{
+  "project_name": "Project Name",
+  "project_prefix": "deps",
+  "project_slug": "{{ cookiecutter.project_name|lower|replace(' ', '-')}}",
+  "pkg_name": "{{ cookiecutter.project_slug|replace('-', '_') }}",
+  "class_name": "{%- set lst = [] -%} {% for item in cookiecutter.project_slug.split('-') %}  {%- set _ = lst.append(item|capitalize) -%}  {% endfor%} {{- lst | join('') -}}" ,
+  "project_version": "0.1.0",
+  "project_short_description": "Short description of the project",
+  "info_1": "\nYou will be prompted to enter the product_name next. \nThe product name represents the name of a customer project and will be used to \ncreate a Git repository within a dedicated subcategory, such as:\nhttps://github_host/{product_name}/new_service.git. \nIf a product_name is not required, simply leave this field blank.\n",
+  "product_name": "",
+  "docker_base_image": "python:3.12.11-slim",
+  "add_unified_data": false,
+  "add_extracted_data": false,
+  "add_parsing": false,
+  "add_metadata": false,
+  "add_filestorage": false
+}
